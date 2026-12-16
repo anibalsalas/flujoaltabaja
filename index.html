@@ -100,8 +100,8 @@ html{scroll-padding-top:20px}
 
 <section class="band" id="asis">
 <div class="in">
-<h2>Hoy, cada módulo pasa por dos responsabilidades y tres confirmaciones</h2>
-<p>En el código hay <strong>tres tipos de responsabilidad</strong>: <em>Crear solicitud</em> (código 1), <em>Evaluar</em> y <em>Atender</em>. La pantalla Registrar Responsable solo deja asignar las dos últimas, porque el backend quita el tipo 1 de la lista; Crear aparece según las opciones del perfil. Sobre Evaluar y Atender, el sistema <strong>permite que las tenga la misma persona</strong>: en DEV, el 16/12/2026, un usuario tenía ambas en FONDES, DEE, EMERGENCIAS y SOLICITUDES. Las tres confirmaciones (guardar evaluación, confirmar evaluación y atender) dicen “no se puede revertir”, pero la evaluación se puede volver a guardar antes de confirmarla.</p>
+<h2>Hoy, la solicitud pasa por tres responsabilidades y cada módulo por tres confirmaciones</h2>
+<p>En el código hay <strong>tres tipos de responsabilidad</strong>: <em>Crear solicitud</em> (código 1), <em>Evaluar</em> y <em>Atender</em>. La pantalla Registrar Responsable solo deja asignar las dos últimas, porque el backend quita el tipo 1 de la lista; Crear aparece según las opciones del perfil. Sobre Evaluar y Atender, el sistema <strong>permite que las tenga la misma persona</strong>: en DEV, el 16/12/2026, un usuario tenía ambas en FONDES, DEE, EMERGENCIAS y SOLICITUDES. Las tres confirmaciones (guardar evaluación, confirmar evaluación y atender) dicen “no se puede revertir”, pero la evaluación se puede volver a guardar antes de confirmarla. Si el módulo tiene altas y bajas, se guarda una vez en cada pestaña, así que son cuatro.</p>
 <p>El submódulo tiene tres opciones en el menú. Crear es un asistente de cuatro pestañas. <strong>Evaluar y Atender son la misma pantalla</strong>: el router carga el mismo módulo para las dos y solo cambia el título y los botones según el módulo activo (264 = Atender). Al enviar, el sistema parte la solicitud en un <em>grupo por subsistema</em>, y desde ahí todo avanza módulo por módulo.</p>
 <figure>
 <div class="dg">
@@ -201,9 +201,9 @@ html{scroll-padding-top:20px}
 <thead><tr><th>Hallazgo</th><th>Evidencia</th><th>Impacto</th></tr></thead>
 <tbody>
 <tr><td><span class="sev a">Alta</span> Observado pasa a atención</td><td><code>SegSolicitudCredGrupoServiceImpl</code> líneas 42–44: a todas las filas del subsistema les pone atención 21, sin filtrar las observadas (13).</td><td>Si el SP no excluye las 13, se otorga un acceso que el evaluador observó. Hay que verificarlo primero (consulta 1).</td></tr>
-<tr><td><span class="sev a">Alta</span> Sin ciclo de corrección</td><td>Ningún servicio sale del estado 13, y el solicitante no ve observaciones por fila en su lista.</td><td>Para corregir hay que crear otra solicitud desde cero. Lo observado se pierde o se resuelve por fuera del sistema.</td></tr>
+<tr><td><span class="sev a">Alta</span> Sin ciclo de corrección</td><td>Después de confirmar, ningún servicio saca una fila del estado 13 (antes, solo si el evaluador vuelve a guardar), y el solicitante no ve observaciones por fila.</td><td>Para corregir hay que crear otra solicitud desde cero. Lo observado se pierde o se resuelve por fuera del sistema.</td></tr>
 <tr><td><span class="sev m">Media</span> Evaluar repite lo que el área ya decidió</td><td>La misma área crea y evalúa. Además, <code>dashboard-routing.module.ts</code> (líneas 62–76) carga el mismo módulo para Evaluar y Atender, y solo los distingue por <code>ID_ATENDER_MODULO = '264'</code>.</td><td>El área revisa dos veces su propia solicitud (al armarla y al evaluarla) antes de que llegue a Informática.</td></tr>
-<tr><td><span class="sev m">Media</span> Tres confirmaciones por módulo</td><td>Guardar filas, “Confirmar evaluación” y “Atender”, cada una con la alerta “no se puede revertir”.</td><td>Fatiga de confirmación: con tantas alertas iguales, ya nadie las lee.</td></tr>
+<tr><td><span class="sev m">Media</span> Tres confirmaciones por módulo</td><td>Guardar filas, “Confirmar evaluación” y “Atender”, cada una con la alerta “no se puede revertir”. Con altas y bajas se guarda dos veces: son cuatro.</td><td>Fatiga de confirmación: con tantas alertas iguales, ya nadie las lee.</td></tr>
 <tr><td><span class="sev m">Media</span> Contexto en memoria</td><td>Las pantallas pasan datos por <code>DataService</code> global en vez de por la URL.</td><td>Si se recarga la página de evaluación, se pierde el módulo abierto y el link no se puede compartir.</td></tr>
 <tr><td><span class="sev">Baja</span> “Revisado” es redundante</td><td><code>b-alta.component.ts</code> líneas 75–86: se calcula a partir de “Cumple” o de la observación.</td><td>Una columna que el usuario ve pero no decide.</td></tr>
 <tr><td><span class="sev">Baja</span> Enviar fuera del asistente</td><td>Se envía desde la lista (<code>crear-solicitud/listar/b-tabla</code>), no desde el último paso.</td><td>Riesgo de que queden solicitudes en “En elaboración” porque el usuario cree que ya las envió. Se puede medir contando cuántas siguen en estado 1.</td></tr>
@@ -224,7 +224,7 @@ html{scroll-padding-top:20px}
 <p>Hoy el área marca “Cumple” fila por fila en solicitudes que ella misma armó, guarda y además confirma. Es el mismo criterio aplicado dos veces. Si el envío ya cuenta como la validación del área, desaparecen una bandeja, dos confirmaciones por módulo y la columna “Revisado”.</p>
 <p class="note">Si el área quiere que un jefe dé el visto bueno antes del envío, se agrega un botón “Aprobar envío” en el mismo módulo, solo para ese perfil. No hace falta otro menú.</p></div>
 <div class="box"><h3>Por qué la segregación sigue cubierta</h3>
-<p>La ISO 27001 (controles 5.3 y 5.18) pide que quien solicita un acceso no sea quien lo otorga. Se mantiene <strong>solo si los perfiles lo respetan</strong>, porque hoy el sistema no lo impide (ver el dato de DEV en el proceso actual): el área pide e <strong>Informática ejecuta</strong>, con la posibilidad de observar o rechazar una fila que no cuadre (perfil incoherente o usuario ya activo). El control pasa de una evaluación redundante a la atención, que es donde realmente hay otra persona.</p>
+<p>La ISO 27001 (controles 5.3 y 5.18) pide que quien solicita un acceso no sea quien lo otorga. Se mantiene <strong>solo si los perfiles lo respetan</strong>, porque hoy el sistema no lo impide (ver el dato de DEV en el proceso actual): el área pide e <strong>Informática ejecuta</strong>, con la posibilidad de observar o rechazar una fila que no cuadre (perfil incoherente o usuario ya activo). El control pasa de una evaluación redundante a la atención, que solo sirve de control si la hace otra persona.</p>
 <p class="note">Excepción a confirmar: si llegan solicitudes de entidades externas (gobiernos regionales o locales) para un subsistema que es de otra área, esa área dueña sí debería validar. En ese caso, la evaluación se queda solo para ese tipo de solicitud.</p></div>
 </div>
 </div>
@@ -337,7 +337,7 @@ ORDER BY 1, 2;</pre>
 <p class="note">Sirve para confirmar el supuesto de esta propuesta: que en cada subsistema los evaluadores son del área que crea y los atendedores, de Informática. Los subsistemas que no cumplan esto se quedan con la evaluación.</p></div>
 <div class="q"><div class="qh"><b>3. ¿Qué tipos de responsable existen?</b><button type="button" data-c="q3">Copiar</button></div>
 <pre id="q3">SELECT * FROM SISEGURIDAD.SEG_SOLICITUD_RESP_TIPO;</pre>
-<p class="note">En el código solo está nombrado el tipo 1 (crear solicitud). Los demás hay que leerlos de la tabla.</p></div>
+<p class="note">El código nombra el tipo 1 (crear solicitud) y en la pantalla de DEV se ven Evaluar y Atender. Falta leer en la tabla qué código tiene cada uno y si hay alguno más.</p></div>
 </div>
 </section>
 
