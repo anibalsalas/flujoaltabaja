@@ -101,7 +101,7 @@ html{scroll-padding-top:20px}
 <section class="band" id="asis">
 <div class="in">
 <h2>Hoy, cada módulo pasa por dos responsabilidades y tres confirmaciones</h2>
-<p>Las responsabilidades son <em>Evaluar</em> y <em>Atender</em>, y el sistema <strong>permite que las tenga la misma persona</strong>: en DEV, el 16/12/2026, un usuario tenía ambas en FONDES, DEE, EMERGENCIAS y SOLICITUDES. Las tres confirmaciones (guardar evaluación, confirmar evaluación y atender) dicen “no se puede revertir”, pero la evaluación se puede volver a guardar antes de confirmarla.</p>
+<p>En el código hay <strong>tres tipos de responsabilidad</strong>: <em>Crear solicitud</em> (código 1), <em>Evaluar</em> y <em>Atender</em>. La pantalla Registrar Responsable solo deja asignar las dos últimas, porque el backend quita el tipo 1 de la lista; Crear aparece según las opciones del perfil. Sobre Evaluar y Atender, el sistema <strong>permite que las tenga la misma persona</strong>: en DEV, el 16/12/2026, un usuario tenía ambas en FONDES, DEE, EMERGENCIAS y SOLICITUDES. Las tres confirmaciones (guardar evaluación, confirmar evaluación y atender) dicen “no se puede revertir”, pero la evaluación se puede volver a guardar antes de confirmarla.</p>
 <p>El submódulo tiene tres opciones en el menú. Crear es un asistente de cuatro pestañas. <strong>Evaluar y Atender son la misma pantalla</strong>: el router carga el mismo módulo para las dos y solo cambia el título y los botones según el módulo activo (264 = Atender). Al enviar, el sistema parte la solicitud en un <em>grupo por subsistema</em>, y desde ahí todo avanza módulo por módulo.</p>
 <figure>
 <div class="dg">
@@ -121,7 +121,7 @@ html{scroll-padding-top:20px}
 <text x="12" y="56">Solicitante</text><text x="12" y="156">Evaluador</text><text x="12" y="256">Atendedor</text><text x="12" y="366">Sistema (BD)</text>
 </g>
 <g font-size="11.5" fill="var(--mute)">
-<text x="12" y="74">entidad, tipo 1</text><text x="12" y="174">resp. subsistema</text><text x="12" y="274">resp. subsistema</text><text x="12" y="384">SP y servicio</text>
+<text x="12" y="74">opción Crear</text><text x="12" y="174">resp. subsistema</text><text x="12" y="274">resp. subsistema</text><text x="12" y="384">SP y servicio</text>
 </g>
 <g stroke="currentColor" stroke-width="1.5" fill="var(--bg)">
 <rect x="150" y="34" width="104" height="52" rx="6"/><rect x="266" y="34" width="104" height="52" rx="6"/><rect x="382" y="34" width="104" height="52" rx="6"/>
@@ -169,7 +169,7 @@ html{scroll-padding-top:20px}
 
 <div class="two">
 <div class="box"><h3>Qué hace cada rol</h3>
-<p><strong>Solicitante</strong> (responsable de la entidad, tipo 1): registra datos generales, agrega personas con su subsistema y perfil (alta), marca bajas parciales o totales, adjunta al menos un documento y envía desde la lista.</p>
+<p><strong>Solicitante</strong> (quien tenga la opción Crear Solicitud): registra datos generales, agrega personas con su subsistema y perfil (alta), marca bajas parciales o totales, adjunta al menos un documento y envía desde la lista.</p>
 <p><strong>Evaluador</strong>: abre la solicitud, entra a su módulo y, en las pestañas Documentos, Alta y Baja, marca cada fila como “Cumple” o escribe una observación. Guarda y después confirma la evaluación del módulo.</p>
 <p><strong>Atendedor</strong>: entra a la misma pantalla con otra opción de menú y pulsa “Atender”. No decide nada: el procedimiento <code>SP_ATENDER_SOLICITUDES</code> crea o da de baja y envía el correo.</p></div>
 <div class="box"><h3>Qué valida el sistema</h3>
